@@ -1,0 +1,170 @@
+/**
+ * 图片翻译辅助工具类
+ */
+import { fileIo, fileUri } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
+import { promptAction } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
+export class ImageTranslateHelper {
+  // Mock: 已删除 CameraTranslateViewModel，图片翻译功能已移除
+  static async translateImage(
+    imageUri: string,
+    sourceLanguage: string,
+    targetLanguage: string,
+    vm: Object
+  ): Promise<void> {
+  }
+
+  // 解析图片路径
+  private static async resolveImagePath(imageUri: string): Promise<string> {
+    let actualImagePath = imageUri;
+
+    // 如果是file URI，转换为路径
+    if (actualImagePath.startsWith('file://')) {
+      actualImagePath = new fileUri.FileUri(actualImagePath).path;
+    }
+
+    // 检查是否是目录
+    const stat = fileIo.statSync(actualImagePath);
+    if (stat.isDirectory()) {
+      const foundImagePath = await ImageTranslateHelper.findImageInDirectory(imageUri);
+      if (foundImagePath) {
+        return foundImagePath;
+      }
+      throw new Error('目录中没有找到图片文件');
+    }
+
+    return actualImagePath;
+  }
+
+  // 递归查找目录中的图片文件
+  private static async findImageInDirectory(dirPath: string, depth: number = 0): Promise<string | null> {
+    if (depth > 3) {
+      return null;
+    }
+
+    const files: string[] = await fileIo.listFile(dirPath);
+
+    // 先查找图片文件
+    for (const fileName of files) {
+      const fullPath = dirPath + '/' + fileName;
+      const lowerName = fileName.toLowerCase();
+
+      if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.png')) {
+        return fullPath;
+      }
+    }
+
+    // 递归查找子目录
+    for (const fileName of files) {
+      const fullPath = dirPath + '/' + fileName;
+      try {
+        const fileStat = fileIo.statSync(fullPath);
+        if (fileStat.isDirectory()) {
+          const result = await ImageTranslateHelper.findImageInDirectory(fullPath, depth + 1);
+          if (result) {
+            return result;
+          }
+        }
+      } catch (e) {
+        // 忽略访问错误
+      }
+    }
+
+    return null;
+  }
+
+  // 读取图片文件
+  private static readImageFile(imagePath: string): ArrayBuffer {
+    let file: fileIo.File | undefined;
+    try {
+      file = fileIo.openSync(imagePath, fileIo.OpenMode.READ_ONLY);
+      const fileStat = fileIo.statSync(file.fd);
+
+      if (fileStat.size === 0) {
+        throw new Error('图片文件为空');
+      }
+
+      const buffer = new ArrayBuffer(fileStat.size);
+      const readLen = fileIo.readSync(file.fd, buffer);
+
+      if (readLen === 0) {
+        throw new Error('读取图片失败');
+      }
+
+      return buffer;
+    } finally {
+      if (file) {
+        fileIo.closeSync(file);
+      }
+    }
+  }
+
+  // 压缩图片（如果需要）
+  private static async compressImageIfNeeded(buffer: ArrayBuffer, imagePath: string): Promise<ArrayBuffer> {
+    const maxSize = 1 * 1024 * 1024; // 1MB
+    if (buffer.byteLength <= maxSize) {
+      return buffer;
+    }
+
+    try {
+      const compressedBuffer = await ImageTranslateHelper.compressImage(buffer);
+      ImageTranslateHelper.saveCompressedImage(compressedBuffer, imagePath);
+      return compressedBuffer;
+    } catch (e) {
+      return buffer;
+    }
+  }
+
+  // 压缩图片
+  private static async compressImage(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+    try {
+      const imageSource = image.createImageSource(buffer);
+      const imageInfo = await imageSource.getImageInfo();
+
+      // 计算缩放后的尺寸（最大2048px）
+      const maxDimension = 2048;
+      let targetWidth = imageInfo.size.width;
+      let targetHeight = imageInfo.size.height;
+
+      if (targetWidth > maxDimension || targetHeight > maxDimension) {
+        const scale = Math.min(maxDimension / targetWidth, maxDimension / targetHeight);
+        targetWidth = Math.floor(targetWidth * scale);
+        targetHeight = Math.floor(targetHeight * scale);
+      }
+
+      // 创建缩放后的PixelMap
+      const decodingOptions: image.DecodingOptions = {
+        desiredSize: { width: targetWidth, height: targetHeight },
+        desiredPixelFormat: 3
+      };
+      const pixelMap = await imageSource.createPixelMap(decodingOptions);
+
+      // 压缩
+      const packingOpt: image.PackingOption = { format: 'image/jpeg', quality: 50 };
+      const imagePacker = image.createImagePacker();
+      const compressedData = await imagePacker.packToData(pixelMap, packingOpt);
+
+      pixelMap.release();
+      return compressedData;
+    } catch (err) {
+      return buffer;
+    }
+  }
+
+  // 保存压缩后的图片
+  private static saveCompressedImage(buffer: ArrayBuffer, imagePath: string): void {
+    let compressedFile: fileIo.File | undefined;
+    try {
+      compressedFile = fileIo.openSync(imagePath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+      fileIo.writeSync(compressedFile.fd, buffer);
+    } catch (e) {
+      // 忽略写入错误
+    } finally {
+      if (compressedFile) {
+        fileIo.closeSync(compressedFile);
+      }
+    }
+  }
+
+}
