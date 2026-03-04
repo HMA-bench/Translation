@@ -21,5 +21,7 @@ export class RouterMap {
   public static readonly PRIVACY_USE_PAGE = 'PrivacyUseAlertPage'
   // 语言选择页面
   public static readonly LANGUAGE_PICKER_PAGE = 'LanguagePickerPage'
+  // 文档翻译页面
+  public static readonly DOCUMENT_TRANSLATE_PAGE = 'DocumentTranslatePage'
 }
 

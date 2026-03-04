@@ -3,6 +3,7 @@ import { LanguageType } from 'choose_language';
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel';
 import { phoneRouterControl } from 'oh_router';
 import { BarVM, BreakpointModel, RouterMap, UserInfo } from 'common';
+import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
 
