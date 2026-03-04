@@ -2,6 +2,7 @@ import { DocumentTranslateViewModel } from '../viewmodel/DocumentTranslateViewMo
 import { UploadedFileInfo } from '../types/DocumentTranslateTypes';
 import { OHPage, phoneRouterControl } from 'oh_router';
 import { BreakpointModel, RouterMap } from 'common';
+import { DocumentPreviewPageBuilder, DocumentPreviewParams } from './DocumentPreviewPage';
 import { AppStorageV2 } from '@kit.ArkUI';
 
 
@@ -33,8 +34,20 @@ export struct DocumentTranslatePage {
   @Local breakpointModel: BreakpointModel = AppStorageV2.connect(BreakpointModel, () => new BreakpointModel())!;
 
   aboutToAppear(): void {
-    // Mock: 已删除 DocumentPreviewPage，翻译完成回调中的预览跳转已移除
-    this.viewModel.onTranslationComplete = (_result) => {
+    // 设置翻译完成回调
+    this.viewModel.onTranslationComplete = (result) => {
+      const params: DocumentPreviewParams = {
+        fileName: result.fileName,
+        originalText: result.originalText,
+        translatedText: result.translatedText,
+        sourceLang: result.sourceLang,
+        targetLang: result.targetLang
+      };
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.DOCUMENT_PREVIEW_PAGE,
+        builder: wrapBuilder(DocumentPreviewPageBuilder),
+        param: JSON.stringify(params)
+      });
     };
   }
 
