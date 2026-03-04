@@ -1,4 +1,5 @@
 import { TabSingleItem } from '../viewmodel/TabSingleItem';
+import { TranslateHomePageBuilder } from 'home';
 import { MinePage } from 'person';
 
 /**
@@ -10,12 +11,6 @@ import { MinePage } from 'person';
  * @fileType: tab
  * @isGen: true
  */
-// Mock: 已删除 TranslateHomePage，使用 Text 替换
-@Builder
-function mockTranslateHomePageBuilder() {
-  Text('翻译首页功能已移除')
-}
-
 @Builder
 function minePageBuilder() {
   MinePage()
@@ -30,7 +25,7 @@ export const TAB_CONFIG: TabSingleItem[] = [
     fontColorActive: '#46B1E3',
     icon: $r('app.media.ic_public_home'),
     iconActive: $r('app.media.ic_public_home_filled'),
-    component: wrapBuilder(mockTranslateHomePageBuilder),
+    component: wrapBuilder(TranslateHomePageBuilder),
   },
   {
     label: $r('app.string.person'),
