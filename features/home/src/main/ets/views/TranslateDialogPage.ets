@@ -2,7 +2,9 @@ import { TranslateDialogViewModel } from '../viewmodel/TranslateDialogViewModel'
 import { TranslateHistoryItem } from '../model/TranslateDialogModel'
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel'
 import { LanguageType, Language, LanguagePickerHeader } from 'choose_language'
+import { TranslateDetailViewModel } from '../viewmodel/TranslateDetailViewModel';
 import { OHPage, phoneRouterControl } from 'oh_router';
+import { TranslateDetailPageBuilder } from './TranslateDetailPage';
 import { BreakpointModel, RouterMap, UserInfo } from 'common';
 import { LanguageCodeConverter } from '../utils/LanguageCodeConverter';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
@@ -172,7 +174,19 @@ export struct TranslateDialogPage {
               bottom: 12
             })
             .onClick(() => {
-              // Mock: 已删除 TranslateDetailViewModel，翻译详情跳转已移除
+              TranslateDetailViewModel.instance.updateDetail({
+                sourceLanguageName: this.getLanguageName(item.sourceLanguage),
+                targetLanguageName: this.getLanguageName(item.targetLanguage),
+                sourceText: item.text,
+                translatedText: item.translatedText,
+                sourceLanguageCode: item.sourceLanguage,
+                targetLanguageCode: item.targetLanguage,
+                imageBuffer: undefined
+              });
+              phoneRouterControl.jumpPage({
+                pageName: RouterMap.TRANSLATE_DETAIL_PAGE,
+                builder: wrapBuilder(TranslateDetailPageBuilder)
+              })
             })
           }
           .backgroundColor(Color.White)
@@ -349,7 +363,22 @@ export struct TranslateDialogPage {
     const actualSourceLanguageName = LanguageCodeConverter.toDisplayName(response.sourceLanguage)
     const targetLanguageName = languageVm.targetLanguage.name
 
-    // Mock: 已删除 TranslateDetailViewModel，翻译详情跳转已移除
+    TranslateDetailViewModel.instance.updateDetail({
+      sourceLanguageName: actualSourceLanguageName,
+      targetLanguageName: targetLanguageName,
+      sourceLanguageDisplayName: actualSourceLanguageName,
+      targetLanguageDisplayName: languageVm.targetLanguage.name,
+      detectedLanguageHint: '',
+      sourceText: textSnapshot,
+      translatedText: response.result,
+      sourceLanguageCode: response.sourceLanguage,
+      targetLanguageCode: languageVm.targetLanguage.code
+    })
+
+    phoneRouterControl.jumpPage({
+      pageName: RouterMap.TRANSLATE_DETAIL_PAGE,
+      builder: wrapBuilder(TranslateDetailPageBuilder)
+    })
   }
 }
 

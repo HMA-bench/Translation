@@ -6,8 +6,10 @@ import { image } from '@kit.ImageKit';
 import { promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { CameraTranslateViewModel } from '../viewmodel/CameraTranslateViewModel';
+import { TranslateDetailViewModel } from '../viewmodel/TranslateDetailViewModel';
 import { phoneRouterControl } from 'oh_router';
 import { RouterMap } from 'common';
+import { TranslateDetailPageBuilder } from '../views/TranslateDetailPage';
 
 export class ImageTranslateHelper {
   // 翻译图片
@@ -206,7 +208,53 @@ export class ImageTranslateHelper {
     const actualSourceLang = vm.detectedSourceLanguage || sourceLanguage;
     const actualTargetLang = vm.actualTargetLanguage || targetLanguage;
 
-    // Mock: 已删除 TranslateDetailViewModel，翻译详情更新和跳转已移除
+    // 更新翻译详情数据
+    TranslateDetailViewModel.instance.updateDetail({
+      sourceLanguageName: ImageTranslateHelper.getLanguageName(actualSourceLang),
+      targetLanguageName: ImageTranslateHelper.getLanguageName(actualTargetLang),
+      sourceText: vm.recognizedText,
+      translatedText: vm.translatedText,
+      imageBuffer: finalBuffer,
+      imagePath: actualImagePath,
+      sourceLanguageCode: actualSourceLang,
+      targetLanguageCode: actualTargetLang
+    });
+
+    // 设置重新翻译的回调函数
+    ImageTranslateHelper.setupRetranslateCallback(vm, finalBuffer, actualImagePath);
+
+    // 跳转到详情页
+    phoneRouterControl.jumpPage({
+      pageName: RouterMap.TRANSLATE_DETAIL_PAGE,
+      builder: wrapBuilder(TranslateDetailPageBuilder)
+    });
+  }
+
+  // 设置重新翻译回调
+  private static setupRetranslateCallback(
+    vm: CameraTranslateViewModel,
+    finalBuffer: ArrayBuffer,
+    actualImagePath: string
+  ): void {
+    TranslateDetailViewModel.instance.onRetranslate = async (sourceLang: string, targetLang: string) => {
+      const retranslateSuccess = await vm.translateImage(finalBuffer, actualImagePath, sourceLang, targetLang);
+
+      if (retranslateSuccess) {
+        const retranslateActualSourceLang = vm.detectedSourceLanguage || sourceLang;
+        const retranslateActualTargetLang = vm.actualTargetLanguage || targetLang;
+
+        TranslateDetailViewModel.instance.updateDetail({
+          sourceLanguageName: ImageTranslateHelper.getLanguageName(retranslateActualSourceLang),
+          targetLanguageName: ImageTranslateHelper.getLanguageName(retranslateActualTargetLang),
+          sourceText: vm.recognizedText,
+          translatedText: vm.translatedText,
+          imageBuffer: finalBuffer,
+          imagePath: actualImagePath,
+          sourceLanguageCode: retranslateActualSourceLang,
+          targetLanguageCode: retranslateActualTargetLang
+        });
+      }
+    };
   }
 
   // 处理翻译错误

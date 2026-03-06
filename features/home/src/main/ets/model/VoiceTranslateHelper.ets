@@ -4,6 +4,7 @@
  */
 import { promptAction } from '@kit.ArkUI';
 import { TranslateDialogViewModel } from '../viewmodel/TranslateDialogViewModel';
+import { TranslateDetailViewModel } from '../viewmodel/TranslateDetailViewModel';
 import { LanguageCodeMapper } from './LanguageCodeMapper';
 
 export class VoiceTranslateHelper {
@@ -35,7 +36,18 @@ export class VoiceTranslateHelper {
       const targetLanguageName = LanguageCodeMapper.toDisplayName(targetLangCode);
 
 
-      // Mock: 已删除 TranslateDetailViewModel，翻译详情数据更新已移除
+      // 3. 准备数据
+      TranslateDetailViewModel.instance.updateDetail({
+        sourceLanguageName: response.sourceLanguage,
+        targetLanguageName: targetLangCode,
+        sourceLanguageDisplayName: detectedLanguageName,
+        targetLanguageDisplayName: targetLanguageName,
+        detectedLanguageHint: '',
+        sourceText: voiceText,
+        translatedText: response.result,
+        imageBuffer: undefined
+      });
+
       return true;
     }
 

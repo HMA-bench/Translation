@@ -10,6 +10,7 @@ import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
 import { CameraTranslateSourceDialog, CameraTranslateSourceSheet } from '../comp/CameraTranslateSourceSheet';
 import { TranslateLanguagePickerSheet } from '../comp/TranslateLanguagePickerSheet';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
+import { TranslateDetailPageBuilder } from './TranslateDetailPage';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
 
 
@@ -255,6 +256,11 @@ export struct TranslateHomePage {
 
   private async handleVoiceInputFinish(text: string, targetLangCode: string): Promise<void> {
     const success = await VoiceTranslateHelper.handleVoiceTranslate(text, targetLangCode);
-    // Mock: 已删除 TranslateDetailPage，翻译详情跳转已移除
+    if (success) {
+      phoneRouterControl.jumpPage({
+        pageName: RouterMap.TRANSLATE_DETAIL_PAGE,
+        builder: wrapBuilder(TranslateDetailPageBuilder)
+      });
+    }
   }
 }
