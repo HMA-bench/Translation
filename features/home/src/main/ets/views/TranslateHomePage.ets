@@ -7,6 +7,7 @@ import { CameraTranslatePageBuilder } from './CameraTranslatePage';
 import { TranslateDialogPageBuilder } from './TranslateDialogPage';
 import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
+import { TranslateLanguagePickerSheet } from '../comp/TranslateLanguagePickerSheet';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
 
@@ -163,8 +164,7 @@ export struct TranslateHomePage {
             }
           })
 
-          // Mock: 已删除 TranslateLanguagePickerSheet 组件，使用 Text 替换
-          Text('语言选择弹窗功能已移除')
+          TranslateLanguagePickerSheet({ vm: this.vm })
         }
         .width('100%')
       }
