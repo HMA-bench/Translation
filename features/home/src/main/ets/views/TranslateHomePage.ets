@@ -5,6 +5,7 @@ import { phoneRouterControl } from 'oh_router';
 import { BarVM, BreakpointModel, RouterMap, UserInfo } from 'common';
 import { TranslateDialogPageBuilder } from './TranslateDialogPage';
 import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
+import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
 
@@ -142,8 +143,24 @@ export struct TranslateHomePage {
           .backgroundColor(Color.White)
           .id('translate_home_input_container')
 
-          // Mock: 已删除 TranslateHomeFunctionCards 组件，使用 Text 替换
-          Text('翻译功能卡片已移除')
+          // 功能卡片
+          TranslateHomeFunctionCards({
+            isFoldScreen: this.vm.isFoldScreen,
+            breakpointModel: this.breakpointModel,
+            onVoiceInputClick: () => {
+              this.showVoiceSheet = true;
+            },
+            onDocumentClick: () => {
+              phoneRouterControl.jumpPage({
+                pageName: RouterMap.DOCUMENT_TRANSLATE_PAGE,
+                builder: wrapBuilder(DocumentTranslatePageBuilder)
+              });
+            },
+            onCameraClick: () => {
+              // Mock: 已删除 CameraTranslateSourceSheet 组件，相机来源选择已移除
+              this.showCameraSheet = true;
+            }
+          })
 
           // Mock: 已删除 TranslateLanguagePickerSheet 组件，使用 Text 替换
           Text('语言选择弹窗功能已移除')
