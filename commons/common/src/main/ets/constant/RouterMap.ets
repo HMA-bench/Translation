@@ -23,6 +23,8 @@ export class RouterMap {
   public static readonly LANGUAGE_PICKER_PAGE = 'LanguagePickerPage'
   // 翻译对话页面
   public static readonly TRANSLATE_DIALOG_PAGE = 'TranslateDialogPage'
+  // 拍照翻译页面
+  public static readonly CAMERA_TRANSLATE_PAGE = 'CameraTranslatePage'
   // 文档翻译页面
   public static readonly DOCUMENT_TRANSLATE_PAGE = 'DocumentTranslatePage'
   // 文档预览页面

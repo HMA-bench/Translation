@@ -3,6 +3,7 @@ import { LanguageType } from 'choose_language';
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel';
 import { phoneRouterControl } from 'oh_router';
 import { BarVM, BreakpointModel, RouterMap, UserInfo } from 'common';
+import { CameraTranslatePageBuilder } from './CameraTranslatePage';
 import { TranslateDialogPageBuilder } from './TranslateDialogPage';
 import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
@@ -207,12 +208,14 @@ export struct TranslateHomePage {
   buildCameraSheet() {
     // Mock: 已删除 CameraTranslateSourceSheet 组件，使用 Text 替换
     Text('相机来源选择功能已移除')
+      .id('camera_sheet')
   }
 
   @Builder
   buildVoiceSheet() {
     // Mock: 已删除 VoiceTranslateSheet 组件，使用 Text 替换
     Text('语音翻译弹窗功能已移除')
+      .id('voice_sheet')
   }
 
   private async handleVoiceInputFinish(text: string, targetLangCode: string): Promise<void> {

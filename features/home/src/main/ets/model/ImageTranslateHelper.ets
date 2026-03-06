@@ -5,14 +5,42 @@ import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { CameraTranslateViewModel } from '../viewmodel/CameraTranslateViewModel';
+import { phoneRouterControl } from 'oh_router';
+import { RouterMap } from 'common';
+
 export class ImageTranslateHelper {
-  // Mock: 已删除 CameraTranslateViewModel，图片翻译功能已移除
+  // 翻译图片
   static async translateImage(
     imageUri: string,
     sourceLanguage: string,
     targetLanguage: string,
-    vm: Object
+    vm: CameraTranslateViewModel
   ): Promise<void> {
+    try {
+      // 解析图片路径
+      const actualImagePath = await ImageTranslateHelper.resolveImagePath(imageUri);
+
+      // 读取图片数据
+      const buffer = ImageTranslateHelper.readImageFile(actualImagePath);
+
+      // 压缩图片（如果需要）
+      const finalBuffer = await ImageTranslateHelper.compressImageIfNeeded(buffer, actualImagePath);
+
+      // 执行翻译
+      const success = await vm.translateImage(finalBuffer, actualImagePath, sourceLanguage, targetLanguage);
+
+      if (success) {
+        ImageTranslateHelper.handleTranslateSuccess(vm, finalBuffer, actualImagePath, sourceLanguage, targetLanguage);
+      } else {
+        ImageTranslateHelper.handleTranslateError(vm.errorMessage);
+      }
+    } catch (error) {
+      const errorMsg = (error as BusinessError);
+      promptAction.showToast({
+        message: `读取图片失败: ${errorMsg.message || '未知错误'}, code: ${errorMsg.code || 'N/A'}`
+      });
+    }
   }
 
   // 解析图片路径
@@ -167,4 +195,38 @@ export class ImageTranslateHelper {
     }
   }
 
+  // 处理翻译成功
+  private static handleTranslateSuccess(
+    vm: CameraTranslateViewModel,
+    finalBuffer: ArrayBuffer,
+    actualImagePath: string,
+    sourceLanguage: string,
+    targetLanguage: string
+  ): void {
+    const actualSourceLang = vm.detectedSourceLanguage || sourceLanguage;
+    const actualTargetLang = vm.actualTargetLanguage || targetLanguage;
+
+    // Mock: 已删除 TranslateDetailViewModel，翻译详情更新和跳转已移除
+  }
+
+  // 处理翻译错误
+  private static handleTranslateError(errorMessage: string): void {
+    let errorMsg = errorMessage || '翻译失败';
+    if (errorMsg.includes('Timeout') || errorMsg.includes('timeout')) {
+      errorMsg = '网络请求超时，请检查网络连接后重试';
+    }
+    promptAction.showToast({
+      message: errorMsg,
+      duration: 3000
+    });
+  }
+
+  // 获取语言名称
+  static getLanguageName(code: string): string {
+    const languageMap: Record<string, string> = {
+      'zh': '中文',
+      'en': '英文'
+    };
+    return languageMap[code] || code;
+  }
 }
