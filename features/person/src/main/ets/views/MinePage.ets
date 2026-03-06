@@ -3,6 +3,7 @@ import { AppStorageKeys, BreakpointModel, getMedia, RouterMap, StatusBarHeight, 
 import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
 import { BuildFeedbackSubmitPage } from 'feedback'
+import { LoginPageBuilder, LoginRedirectFlag } from './LoginPage'
 
 /**
  * @usage: 个人中心主页面，提供用户信息管理和个人设置功能。包含用户信息展示、VIP会员卡片、意见反馈和设置入口。
@@ -78,7 +79,13 @@ export struct MinePage {
     }
     .onClick(() => {
       if (!this.userInfo?.isLogin) {
-        // Mock: 已删除 LoginPage 组件，登录跳转已移除
+        // 从我的页面登录，不需要跳转到VIP页面，重置标志
+        const flag = AppStorageV2.connect(LoginRedirectFlag, () => new LoginRedirectFlag())!;
+        flag.redirectToVip = false;
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.LOGIN_PAGE,
+          builder: wrapBuilder(LoginPageBuilder)
+        })
       }else {
         // Mock: 已删除 EditPersonalCenter 组件，个人信息页面跳转已移除
       }
@@ -130,7 +137,10 @@ export struct MinePage {
     .borderRadius(16)
     .onClick(() => {
       if (!this.userInfo?.isLogin) {
-        // Mock: 已删除 LoginPage 组件，登录跳转已移除
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.LOGIN_PAGE,
+          builder: wrapBuilder(LoginPageBuilder)
+        })
       } else {
         // Mock: 已删除 VipCenterPage 组件，VIP中心跳转已移除
       }
@@ -179,7 +189,10 @@ export struct MinePage {
                     builder: item.builder
                   })
                 } else {
-                  // Mock: 已删除 LoginPage 组件，登录跳转已移除
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.LOGIN_PAGE,
+                    builder: wrapBuilder(LoginPageBuilder)
+                  })
                 }
               })
           }, (item: MineItem) => JSON.stringify(item))

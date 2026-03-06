@@ -6,6 +6,8 @@ export class RouterMap {
   public static readonly PROTOCOL_WEB_VIEW_NAME = 'ProtocolWebView'
   // 首页
   public static readonly MAIN_PAGE = 'MainPage'
+  // 登录页面
+  public static readonly LOGIN_PAGE = 'LoginPage'
   //测试页面
   public static readonly DEMO_PAGE = 'DemoPage'
 

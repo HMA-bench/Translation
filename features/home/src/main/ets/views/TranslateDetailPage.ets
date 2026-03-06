@@ -8,6 +8,7 @@ import { TranslateTextReader } from '../comp/TranslateTextReader'
 import { BreakpointModel, RouterMap, UserInfo } from 'common'
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI'
 import { OHPage, phoneRouterControl } from 'oh_router'
+import { LoginPageBuilder, LoginRedirectFlag } from 'person'
 
 @Builder
 export function TranslateDetailPageBuilder() {

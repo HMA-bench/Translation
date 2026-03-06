@@ -1,6 +1,7 @@
 import { LanguagePickerPage } from 'choose_language';
 import { phoneRouterControl } from 'oh_router';
 import { RouterMap, UserInfo } from 'common';
+import { LoginPageBuilder, LoginRedirectFlag } from 'person';
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel';
 import { PersistenceV2, AppStorageV2 } from '@kit.ArkUI';
 
@@ -43,7 +44,18 @@ export struct TranslateLanguagePickerSheet {
         // 延迟执行,确保Sheet完全关闭后再跳转
         setTimeout(() => {
           // 检查登录状态
-          // Mock: 已删除 LoginPage 和 VipCenterPage 组件，VIP升级跳转已移除
+          if (!this.userInfo.isLogin) {
+            // 设置全局标志,登录后跳转到VIP中心
+            const flag = AppStorageV2.connect(LoginRedirectFlag, () => new LoginRedirectFlag())!;
+            flag.redirectToVip = true;
+            // 跳转到登录页
+            phoneRouterControl.jumpPage({
+              pageName: RouterMap.LOGIN_PAGE,
+              builder: wrapBuilder(LoginPageBuilder)
+            });
+          } else {
+            // Mock: 已删除 VipCenterPage 组件，VIP中心跳转已移除
+          }
         }, 100);
       }
     })
