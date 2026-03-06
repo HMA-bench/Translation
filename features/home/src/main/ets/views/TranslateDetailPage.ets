@@ -4,6 +4,7 @@ import { Language, LanguagePickerHeader, LanguageType } from 'choose_language'
 import { TextRead, TextReaderController, ReaderParams, DisplayTab } from 'text_reader'
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel'
 import { TranslateDialogViewModel } from '../viewmodel/TranslateDialogViewModel'
+import { TranslateTextReader } from '../comp/TranslateTextReader'
 import { BreakpointModel, RouterMap, UserInfo } from 'common'
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI'
 import { OHPage, phoneRouterControl } from 'oh_router'
@@ -270,16 +271,58 @@ export struct TranslateDetailPage {
     .height('100%')
   }
 
-  // Mock: 已删除 TranslateTextReader，朗读功能已移除
   private stopAndRelease(): void {
     this.isSourcePlaying = false
     this.isTargetPlaying = false
     this.currentPlayingId = ''
+    TranslateTextReader.stop(this.textReaderController)
   }
 
   private async handlePlaySourceText(): Promise<void> {
+    if (this.isSourcePlaying && this.currentPlayingId === 'source_text') {
+      TranslateTextReader.stop(this.textReaderController)
+      this.isSourcePlaying = false
+      this.currentPlayingId = ''
+      return
+    }
+    if (this.isTargetPlaying || this.currentPlayingId !== '') {
+      TranslateTextReader.stop(this.textReaderController)
+      this.isTargetPlaying = false
+    }
+    const success = await TranslateTextReader.playText(
+      this.textReaderController,
+      this.vm.sourceText,
+      this.vm.sourceLanguageDisplayName,
+      'source_text',
+      this.vm.sourceLanguageCode
+    )
+    if (success) {
+      this.isSourcePlaying = true
+      this.currentPlayingId = 'source_text'
+    }
   }
 
   private async handlePlayTargetText(): Promise<void> {
+    if (this.isTargetPlaying && this.currentPlayingId === 'target_text') {
+      TranslateTextReader.stop(this.textReaderController)
+      this.isTargetPlaying = false
+      this.currentPlayingId = ''
+      return
+    }
+    if (this.isSourcePlaying || this.currentPlayingId !== '') {
+      TranslateTextReader.stop(this.textReaderController)
+      this.isSourcePlaying = false
+    }
+    const success = await TranslateTextReader.playText(
+      this.textReaderController,
+      this.vm.translatedText,
+      this.vm.targetLanguageDisplayName,
+      'target_text',
+      this.vm.targetLanguageCode
+    )
+    if (success) {
+      this.isTargetPlaying = true
+      this.currentPlayingId = 'target_text'
+    }
   }
 }
