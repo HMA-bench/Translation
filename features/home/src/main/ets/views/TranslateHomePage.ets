@@ -3,6 +3,7 @@ import { LanguageType } from 'choose_language';
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel';
 import { phoneRouterControl } from 'oh_router';
 import { BarVM, BreakpointModel, RouterMap, UserInfo } from 'common';
+import { TranslateDialogPageBuilder } from './TranslateDialogPage';
 import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
@@ -121,7 +122,11 @@ export struct TranslateHomePage {
             .layoutWeight(1)
             .clickEffect({ level: ClickEffectLevel.LIGHT })
             .onClick(() => {
-              // Mock: 已删除 TranslateDialogPage，翻译对话页面跳转已移除
+              // 点击跳转到翻译对话页面
+              phoneRouterControl.jumpPage({
+                pageName: RouterMap.TRANSLATE_DIALOG_PAGE,
+                builder: wrapBuilder(TranslateDialogPageBuilder)
+              });
             })
           }
           .height(95)
@@ -135,6 +140,7 @@ export struct TranslateHomePage {
           .borderRadius(20)
           .border({ width: 2, color: '#000000' })
           .backgroundColor(Color.White)
+          .id('translate_home_input_container')
 
           // Mock: 已删除 TranslateHomeFunctionCards 组件，使用 Text 替换
           Text('翻译功能卡片已移除')

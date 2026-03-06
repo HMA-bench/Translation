@@ -66,6 +66,7 @@ export struct LanguagePickerHeader {
               .objectFit(ImageFit.Contain)
           }
         }
+        .id('language_source_selector')
         .padding({ left: 8, right: 8 })
         .height(40)
         .onClick(() => {
@@ -85,6 +86,7 @@ export struct LanguagePickerHeader {
           .width(40)
           .height(40)
           .justifyContent(FlexAlign.Center)
+          .id('language_swap_button')
           .onClick(() => {
             if (this.onSwapClick) {
               this.onSwapClick()
