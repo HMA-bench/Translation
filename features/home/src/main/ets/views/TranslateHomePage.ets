@@ -7,6 +7,7 @@ import { CameraTranslatePageBuilder } from './CameraTranslatePage';
 import { TranslateDialogPageBuilder } from './TranslateDialogPage';
 import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
+import { CameraTranslateSourceDialog, CameraTranslateSourceSheet } from '../comp/CameraTranslateSourceSheet';
 import { TranslateLanguagePickerSheet } from '../comp/TranslateLanguagePickerSheet';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
@@ -159,8 +160,25 @@ export struct TranslateHomePage {
               });
             },
             onCameraClick: () => {
-              // Mock: 已删除 CameraTranslateSourceSheet 组件，相机来源选择已移除
-              this.showCameraSheet = true;
+              if (this.vm.isFoldScreen) {
+                CameraTranslateSourceDialog.showDialog({
+                  onImageSelected: (imageUri: string, source: 'camera' | 'album') => {
+                    const params: Record<string, Object> = {
+                      'imageUri': imageUri,
+                      'imageSource': source
+                    };
+                    phoneRouterControl.jumpPage({
+                      pageName: RouterMap.CAMERA_TRANSLATE_PAGE,
+                      builder: wrapBuilder(CameraTranslatePageBuilder),
+                      param: params
+                    });
+                  },
+                  onDismiss: () => {
+                  }
+                });
+              } else {
+                this.showCameraSheet = true;
+              }
             }
           })
 
@@ -206,8 +224,25 @@ export struct TranslateHomePage {
 
   @Builder
   buildCameraSheet() {
-    // Mock: 已删除 CameraTranslateSourceSheet 组件，使用 Text 替换
-    Text('相机来源选择功能已移除')
+    CameraTranslateSourceSheet({
+      callbacks: {
+        onImageSelected: (imageUri: string, source: 'camera' | 'album') => {
+          this.showCameraSheet = false;
+          const params: Record<string, Object> = {
+            'imageUri': imageUri,
+            'imageSource': source
+          };
+          phoneRouterControl.jumpPage({
+            pageName: RouterMap.CAMERA_TRANSLATE_PAGE,
+            builder: wrapBuilder(CameraTranslatePageBuilder),
+            param: params
+          });
+        },
+        onDismiss: () => {
+          this.showCameraSheet = false;
+        }
+      }
+    })
       .id('camera_sheet')
   }
 
