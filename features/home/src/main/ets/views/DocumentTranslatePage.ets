@@ -1,8 +1,10 @@
 import { DocumentTranslateViewModel } from '../viewmodel/DocumentTranslateViewModel';
 import { UploadedFileInfo } from '../types/DocumentTranslateTypes';
+import { DocumentTranslateUploadCard } from '../comp/DocumentTranslateUploadCard';
 import { OHPage, phoneRouterControl } from 'oh_router';
 import { BreakpointModel, RouterMap } from 'common';
 import { DocumentPreviewPageBuilder, DocumentPreviewParams } from './DocumentPreviewPage';
+import { DocumentTranslateUploadSheet } from '../comp/DocumentTranslateUploadSheet';
 import { AppStorageV2 } from '@kit.ArkUI';
 
 
@@ -72,8 +74,7 @@ export struct DocumentTranslatePage {
         // 主内容区域
         Column() {
           // 上传卡片（包含语言选择）
-          // Mock: 已删除 DocumentTranslateUploadCard 组件，使用 Text 替换
-          Text('文档上传卡片功能已移除')
+          DocumentTranslateUploadCard({ viewModel: this.viewModel })
 
           // 文件数量统计
           this.buildFileCountHeader()
@@ -93,9 +94,9 @@ export struct DocumentTranslatePage {
       .height('100%')
       .backgroundColor('#F5F6FA')
 
-      // Mock: 已删除 DocumentTranslateUploadSheet 组件，使用 Text 替换
+      // 底部上传文件弹窗
       if (this.viewModel.showUploadSheet) {
-        Text('文档上传弹窗功能已移除')
+        DocumentTranslateUploadSheet({ viewModel: this.viewModel })
       }
 
       // Mock: 已删除 DocumentTranslateProgressDialog 组件，使用 Text 替换

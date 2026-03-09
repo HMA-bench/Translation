@@ -4,6 +4,7 @@ import translateDialogPageTest from './TranslateDialogPage.test';
 import translateDetailPageTest from './TranslateDetailPage.test';
 import translateLanguageListTest from './TranslateLanguageList.test';
 import translateHomeFunctionCardsTest from './TranslateHomeFunctionCards.test';
+import documentTranslateUploadCardAndSheetTest from './DocumentTranslateUploadCardAndSheet.test';
 import cameraTranslatePageTest from './CameraTranslatePage.test';
 import voiceTranslateSheetTest from './VoiceTranslateSheet.test';
 import translateLanguagePickerSheetTest from './TranslateLanguagePickerSheet.test';
@@ -16,6 +17,7 @@ export default function testsuite() {
   translateDetailPageTest();
   translateLanguageListTest();
   translateHomeFunctionCardsTest();
+  documentTranslateUploadCardAndSheetTest();
   cameraTranslatePageTest();
   voiceTranslateSheetTest();
   translateLanguagePickerSheetTest();
