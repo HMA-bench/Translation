@@ -3,6 +3,7 @@
  */
 import { CameraTranslateViewModel } from '../viewmodel/CameraTranslateViewModel';
 import { ImageTranslateHelper } from '../model/ImageTranslateHelper';
+import { CameraTranslateSelector } from '../comp/CameraTranslateSelector';
 import { CameraTranslatePreview } from '../comp/CameraTranslatePreview';
 import { OHPage, phoneRouterControl } from 'oh_router';
 
@@ -76,8 +77,18 @@ export struct CameraTranslatePage {
   render() {
     Column() {
       if (this.showSelectionView) {
-        // Mock: 已删除 CameraTranslateSelector 组件，使用 Text 替换
-        Text('相机图片选择功能已移除')
+        CameraTranslateSelector({
+          callbacks: {
+            onImageSelected: (imageUri: string, source: 'camera' | 'album') => {
+              this.capturedImageUri = imageUri;
+              this.imageSource = source;
+              this.showSelectionView = false;
+            },
+            onBack: () => {
+              phoneRouterControl.popPage();
+            }
+          }
+        })
       } else if (this.capturedImageUri) {
         CameraTranslatePreview({
           imageUri: this.capturedImageUri,
