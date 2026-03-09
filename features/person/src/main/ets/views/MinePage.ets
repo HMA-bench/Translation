@@ -4,6 +4,7 @@ import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
 import { BuildFeedbackSubmitPage } from 'feedback'
 import { LoginPageBuilder, LoginRedirectFlag } from './LoginPage'
+import { VipCenterPageBuilder } from './VipCenterPage'
 
 /**
  * @usage: 个人中心主页面，提供用户信息管理和个人设置功能。包含用户信息展示、VIP会员卡片、意见反馈和设置入口。
@@ -142,7 +143,10 @@ export struct MinePage {
           builder: wrapBuilder(LoginPageBuilder)
         })
       } else {
-        // Mock: 已删除 VipCenterPage 组件，VIP中心跳转已移除
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.VIP_CENTER_PAGE,
+          builder: wrapBuilder(VipCenterPageBuilder)
+        })
       }
     })
   }

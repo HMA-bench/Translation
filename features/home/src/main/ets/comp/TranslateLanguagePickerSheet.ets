@@ -1,7 +1,7 @@
 import { LanguagePickerPage } from 'choose_language';
 import { phoneRouterControl } from 'oh_router';
 import { RouterMap, UserInfo } from 'common';
-import { LoginPageBuilder, LoginRedirectFlag } from 'person';
+import { VipCenterPageBuilder, LoginPageBuilder, LoginRedirectFlag } from 'person';
 import { TranslateHomeViewModel } from '../viewmodel/TranslateHomeViewModel';
 import { PersistenceV2, AppStorageV2 } from '@kit.ArkUI';
 
@@ -54,7 +54,11 @@ export struct TranslateLanguagePickerSheet {
               builder: wrapBuilder(LoginPageBuilder)
             });
           } else {
-            // Mock: 已删除 VipCenterPage 组件，VIP中心跳转已移除
+            // 已登录，跳转到VIP中心
+            phoneRouterControl.jumpPage({
+              pageName: RouterMap.VIP_CENTER_PAGE,
+              builder: wrapBuilder(VipCenterPageBuilder)
+            });
           }
         }, 100);
       }

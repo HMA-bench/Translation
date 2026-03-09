@@ -12,6 +12,7 @@ import {
   Channel,
   LoginType
 } from 'aggregated_login'
+import { VipCenterPageBuilder } from './VipCenterPage'
 import { util } from '@kit.ArkTS';
 import { authentication } from '@kit.AccountKit';
 
@@ -41,8 +42,11 @@ export struct LoginPage {
     if (flag.redirectToVip) {
       // 重置标志
       flag.redirectToVip = false;
-      // Mock: 已删除 VipCenterPage 组件，VIP中心跳转已移除
-      phoneRouterControl.popPage()
+      // 使用replacePage替换当前登录页为VIP中心页
+      phoneRouterControl.replacePage({
+        pageName: RouterMap.VIP_CENTER_PAGE,
+        builder: wrapBuilder(VipCenterPageBuilder)
+      })
     } else {
       phoneRouterControl.popPage()
     }

@@ -8,7 +8,7 @@ import { TranslateDetailPageBuilder } from './TranslateDetailPage';
 import { BreakpointModel, RouterMap, UserInfo } from 'common';
 import { LanguageCodeConverter } from '../utils/LanguageCodeConverter';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
-import { LoginPageBuilder, LoginRedirectFlag } from 'person';
+import { LoginPageBuilder, LoginRedirectFlag, VipCenterPageBuilder } from 'person';
 
 
 /**

@@ -21,6 +21,8 @@ export class RouterMap {
   public static readonly FEEDBACK_HISTORY_PAGE = 'FeedbackHistoryPage'
   // 使用协议弹框
   public static readonly PRIVACY_USE_PAGE = 'PrivacyUseAlertPage'
+  // 会员中心
+  public static readonly VIP_CENTER_PAGE = 'VipCenterPage'
   // 语言选择页面
   public static readonly LANGUAGE_PICKER_PAGE = 'LanguagePickerPage'
   // 翻译对话页面
