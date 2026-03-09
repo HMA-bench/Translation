@@ -3,6 +3,7 @@
  */
 import { CameraTranslateViewModel } from '../viewmodel/CameraTranslateViewModel';
 import { ImageTranslateHelper } from '../model/ImageTranslateHelper';
+import { CameraTranslatePreview } from '../comp/CameraTranslatePreview';
 import { OHPage, phoneRouterControl } from 'oh_router';
 
 // 页面参数接口
@@ -78,8 +79,34 @@ export struct CameraTranslatePage {
         // Mock: 已删除 CameraTranslateSelector 组件，使用 Text 替换
         Text('相机图片选择功能已移除')
       } else if (this.capturedImageUri) {
-        // Mock: 已删除 CameraTranslatePreview 组件，使用 Text 替换
-        Text('相机翻译预览功能已移除')
+        CameraTranslatePreview({
+          imageUri: this.capturedImageUri,
+          imageSource: this.imageSource,
+          vm: this.vm,
+          callbacks: {
+            onBack: () => {
+              phoneRouterControl.popPage();
+            },
+            onRetake: (newImageUri: string) => {
+              // 直接更新图片URI，保持在预览页面
+              this.capturedImageUri = newImageUri;
+              this.imageSource = 'camera';
+            },
+            onReselect: (newImageUri: string) => {
+              // 直接更新图片URI，保持在预览页面
+              this.capturedImageUri = newImageUri;
+              this.imageSource = 'album';
+            },
+            onTranslate: (imageUri: string) => {
+              ImageTranslateHelper.translateImage(
+                imageUri,
+                this.sourceLanguage,
+                this.targetLanguage,
+                this.vm
+              );
+            }
+          }
+        })
       }
     }
     .width('100%')
