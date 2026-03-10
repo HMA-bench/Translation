@@ -4,6 +4,8 @@ import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
 import { BuildFeedbackSubmitPage } from 'feedback'
 import { LoginPageBuilder, LoginRedirectFlag } from './LoginPage'
+import { UserItem } from '../comp/UserItem'
+import { OuterFrameCard } from '../comp/OuterFrameCard'
 import { VipCenterPageBuilder } from './VipCenterPage'
 
 /**
@@ -178,33 +180,51 @@ export struct MinePage {
           .margin({ top: 12, bottom: 4 })
           .width('100%')
 
-        // Mock: 已删除 OuterFrameCard 和 UserItem 组件，使用 Column + Text 替换
-        Column() {
-          ForEach(this.mineArr, (item: MineItem) => {
-            Text(item.titleName)
-              .width('100%')
-              .height(48)
-              .padding({ left: 12, right: 12 })
-              .onClick(() => {
-                if (this.userInfo?.isLogin && item.url) {
-                  phoneRouterControl.jumpPage({
-                    pageName: item.url,
-                    param: item.params,
-                    builder: item.builder
-                  })
-                } else {
-                  phoneRouterControl.jumpPage({
-                    pageName: RouterMap.LOGIN_PAGE,
-                    builder: wrapBuilder(LoginPageBuilder)
-                  })
-                }
+        OuterFrameCard() {
+          List() {
+            ForEach(this.mineArr, (item: MineItem, index: number) => {
+              UserItem({
+                title: item.titleName,
+                url: item.url,
+                isLine: !(index === this.mineArr.length - 1),
+                messageNum: item.messageNum
               })
-          }, (item: MineItem) => JSON.stringify(item))
+                .onClick(() => {
+                  // 设置多个点击
+                  // Mock: 已删除 SetUpPage，移除设置页面特殊判断逻辑
+                  if (this.userInfo?.isLogin && item.url) {
+                    phoneRouterControl.jumpPage({
+                      pageName: item.url,
+                      param: item.params,
+                      builder: item.builder
+                    })
+                  } else {
+                    phoneRouterControl.jumpPage({
+                      pageName: RouterMap.LOGIN_PAGE,
+                      builder: wrapBuilder(LoginPageBuilder)
+                    })
+                  }
+                })
+            }, (item: MineItem) => JSON.stringify(item))
+          }
+          .width('100%')
+          .height('auto')
+          .lanes(1)
+          .borderRadius(16)
+          .backgroundColor($r('sys.color.comp_background_primary'))
+          .divider({
+            strokeWidth: 0.5,
+            color: $r('sys.color.comp_divider'),
+            startMargin: 12,
+            endMargin: 12,
+          })
+          .padding({
+            left: 4,
+            right: 4,
+            top: 4,
+            bottom: 4,
+          })
         }
-        .width('100%')
-        .padding({ left: 12, right: 12 })
-        .backgroundColor($r('sys.color.background_primary'))
-        .borderRadius(16)
       }
     }
     .align(Alignment.TopStart)
