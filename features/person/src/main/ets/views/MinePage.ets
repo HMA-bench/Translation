@@ -2,6 +2,7 @@ import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI'
 import { AppStorageKeys, BreakpointModel, getMedia, RouterMap, StatusBarHeight, UserInfo } from 'common'
 import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
+import { SetUpPageBuilder } from './SetupPage'
 import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
 import { BuildFeedbackSubmitPage } from 'feedback'
 import { LoginPageBuilder, LoginRedirectFlag } from './LoginPage'
@@ -30,10 +31,10 @@ export struct MinePage {
   @Local userInfo: UserInfo = PersistenceV2.connect(UserInfo, () => new UserInfo())!;
   @Local statusBarHeight: StatusBarHeight =
     AppStorageV2.connect(StatusBarHeight, AppStorageKeys.STATUS_BAR_HEIGHT, () => new StatusBarHeight())!;
-  // Mock: 已删除 SetUpPage 组件，从菜单列表中移除设置入口
   @Local mineArr: MineItem[] = [
     new MineItem('意见反馈',  wrapBuilder(BuildFeedbackSubmitPage),
       RouterMap.FEEDBACK_PAGE),
+    new MineItem('设置', wrapBuilder(SetUpPageBuilder), RouterMap.SET_UP_PAGE),
   ]
 
   aboutToAppear(): void {
@@ -195,7 +196,6 @@ export struct MinePage {
               })
                 .onClick(() => {
                   // 设置多个点击
-                  // Mock: 已删除 SetUpPage，移除设置页面特殊判断逻辑
                   if (this.userInfo?.isLogin && item.url) {
                     phoneRouterControl.jumpPage({
                       pageName: item.url,
@@ -203,10 +203,20 @@ export struct MinePage {
                       builder: item.builder
                     })
                   } else {
-                    phoneRouterControl.jumpPage({
-                      pageName: RouterMap.LOGIN_PAGE,
-                      builder: wrapBuilder(LoginPageBuilder)
-                    })
+                    if (item.url && item.url === RouterMap.SET_UP_PAGE) {
+                      // 设置页面不登录也可进入
+                      phoneRouterControl.jumpPage({
+                        pageName: item.url,
+                        param: item.params,
+                        builder: item.builder
+                      })
+                    } else {
+                      // 非设置页面需要登录
+                      phoneRouterControl.jumpPage({
+                        pageName: RouterMap.LOGIN_PAGE,
+                        builder: wrapBuilder(LoginPageBuilder)
+                      })
+                    }
                   }
                 })
             }, (item: MineItem) => JSON.stringify(item))

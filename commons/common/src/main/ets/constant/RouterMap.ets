@@ -23,6 +23,8 @@ export class RouterMap {
   public static readonly PERSONAL_CENTER_PAGE = 'EditPersonalCenter'
   // 使用协议弹框
   public static readonly PRIVACY_USE_PAGE = 'PrivacyUseAlertPage'
+  // 设置页面
+  public static readonly SET_UP_PAGE = 'SetUpPage'
   // 会员中心
   public static readonly VIP_CENTER_PAGE = 'VipCenterPage'
   // 语言选择页面
