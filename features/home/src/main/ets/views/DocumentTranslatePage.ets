@@ -5,6 +5,7 @@ import { OHPage, phoneRouterControl } from 'oh_router';
 import { BreakpointModel, RouterMap } from 'common';
 import { DocumentPreviewPageBuilder, DocumentPreviewParams } from './DocumentPreviewPage';
 import { DocumentTranslateUploadSheet } from '../comp/DocumentTranslateUploadSheet';
+import { DocumentTranslateProgressDialog } from '../comp/DocumentTranslateProgressDialog';
 import { DocumentTranslatePresetStore } from '../mock/DocumentTranslatePresetStore';
 import { DocumentTranslateFileItem } from '../comp/DocumentTranslateFileItem';
 import { AppStorageV2 } from '@kit.ArkUI';
@@ -106,9 +107,12 @@ export struct DocumentTranslatePage {
         DocumentTranslateUploadSheet({ viewModel: this.viewModel })
       }
 
-      // Mock: 已删除 DocumentTranslateProgressDialog 组件，使用 Text 替换
+      // 翻译进度弹窗
       if (this.viewModel.showTranslatingDialog) {
-        Text('翻译进度弹窗功能已移除')
+        DocumentTranslateProgressDialog({
+          progress: this.viewModel.translationProgress,
+          currentStep: this.viewModel.translationStep
+        })
       }
     }
     .width('100%')
@@ -135,6 +139,7 @@ export struct DocumentTranslatePage {
 
       // 标题
       Text('文档翻译')
+        .id('document_translate_page_title')
         .fontSize(18)
         .fontColor('#1A1A1A')
         .fontWeight(500)

@@ -10,6 +10,7 @@ import cameraTranslatePageTest from './CameraTranslatePage.test';
 import voiceTranslateSheetTest from './VoiceTranslateSheet.test';
 import translateLanguagePickerSheetTest from './TranslateLanguagePickerSheet.test';
 import vipCenterPageTest from './VipCenterPage.test';
+import documentTranslateProgressDialogTest from './DocumentTranslateProgressDialog.test';
 
 export default function testsuite() {
   abilityTest();
@@ -24,4 +25,5 @@ export default function testsuite() {
   voiceTranslateSheetTest();
   translateLanguagePickerSheetTest();
   vipCenterPageTest();
+  documentTranslateProgressDialogTest();
 }
