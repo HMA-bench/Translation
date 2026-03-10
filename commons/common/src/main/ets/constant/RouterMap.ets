@@ -21,6 +21,8 @@ export class RouterMap {
   public static readonly FEEDBACK_HISTORY_PAGE = 'FeedbackHistoryPage'
   // 个人信息页
   public static readonly PERSONAL_CENTER_PAGE = 'EditPersonalCenter'
+  // 关于
+  public static readonly ABOUT_PAGE = 'AboutPage'
   // 使用协议弹框
   public static readonly PRIVACY_USE_PAGE = 'PrivacyUseAlertPage'
   // 设置页面

@@ -3,6 +3,8 @@ import { CommonHeader, RouterMap } from 'common';
 import { OHPage, phoneRouterControl } from 'oh_router';
 import { UserInfoRow } from '../comp/UserInfoRow';
 import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
+import { AboutPageBuilder } from './AboutPage';
+import { SettingAboutVM } from '../viewmodel/SetUpVM';
 
 /**
  * @usage: 设置页面，提供个人信息、隐私设置、清除缓存、版本检测和关于我们等功能入口。支持退出登录。
@@ -20,11 +22,10 @@ import { EditPersonalCenterBuilder } from './EditPersonalCenterPage';
  */
 @ComponentV2
 export struct SetUpPage {
-  // Mock: 已删除 SettingAboutVM，使用假数据替代
-  @Local mockCacheSize: string = '0.00KB'
-  @Local mockIsLogin: boolean = false
+  vm: SettingAboutVM = new SettingAboutVM();
 
   aboutToAppear(): void {
+    this.vm.getClearSize()
   }
 
   @Builder
@@ -59,8 +60,7 @@ export struct SetUpPage {
             Column() {
               UserInfoRow({
                 leftTitle: '个人信息', rightOnClick: () => {
-                  // Mock: 已删除 SettingAboutVM，使用假数据判断登录状态
-                  if (this.mockIsLogin) {
+                  if (this.vm.userInfo.isLogin) {
                     phoneRouterControl.jumpPage({
                       pageName: RouterMap.PERSONAL_CENTER_PAGE,
                       builder: wrapBuilder(EditPersonalCenterBuilder)
@@ -81,10 +81,9 @@ export struct SetUpPage {
 
             // Mock: 已删除 GenericCard 组件，使用 Column 替换
             Column() {
-              // Mock: 已删除 SettingAboutVM，清除缓存使用假数据
               UserInfoRow({
-                leftTitle: '清除缓存', rightContent: this.mockCacheSize, rightOnClick: () => {
-                  promptAction.showToast({ message: '清除缓存功能已移除' });
+                leftTitle: '清除缓存', rightContent: this.vm.cacheSize, rightOnClick: () => {
+                  this.vm.showAlert()
                 }
               })
             }
@@ -95,16 +94,21 @@ export struct SetUpPage {
 
             // Mock: 已删除 GenericCard 组件，使用 Column 替换
             Column() {
-              // Mock: 已删除 SettingAboutVM，版本检测使用假数据
               UserInfoRow({
                 leftTitle: '版本检测', rightOnClick: () => {
-                  promptAction.showToast({ message: '版本检测功能已移除' });
+                  this.vm.checkAppUpdate()
                 }
               })
 
               this.line()
-              // Mock: 已删除 AboutPage 组件，使用 Text 替换
-              Text('关于我们功能已移除')
+              UserInfoRow({
+                leftTitle: '关于我们', rightOnClick: () => {
+                  phoneRouterControl.jumpPage({
+                    pageName: RouterMap.ABOUT_PAGE,
+                    builder: wrapBuilder(AboutPageBuilder)
+                  })
+                }
+              })
             }
             .width('100%')
             .borderRadius(16)
@@ -115,7 +119,6 @@ export struct SetUpPage {
           .width('100%')
 
 
-          // Mock: 已删除 SettingAboutVM，退出登录使用假数据
           Button('退出登录')
             .borderRadius(20)
             .fontColor($r('sys.color.font_primary'))
@@ -125,15 +128,15 @@ export struct SetUpPage {
             .width('100%')
             .height(40)
             .onClick(() => {
-              if (this.mockIsLogin) {
-                this.mockIsLogin = false
+              if (this.vm.userInfo.isLogin) {
+                this.vm.clearUserInfo()
                 this.getUIContext().getPromptAction().showToast({ message: '退出成功', duration: 2000 });
                 phoneRouterControl.popPage()
               } else {
                 this.getUIContext().getPromptAction().showToast({ message: '您还未登录', duration: 2000 });
               }
             })
-            .visibility(this.mockIsLogin ? Visibility.Visible : Visibility.Hidden)
+            .visibility(this.vm.userInfo?.isLogin ? Visibility.Visible : Visibility.Hidden)
         }
         .margin({ bottom: 12 })
         .justifyContent(FlexAlign.SpaceBetween)
