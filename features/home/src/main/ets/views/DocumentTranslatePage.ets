@@ -5,6 +5,7 @@ import { OHPage, phoneRouterControl } from 'oh_router';
 import { BreakpointModel, RouterMap } from 'common';
 import { DocumentPreviewPageBuilder, DocumentPreviewParams } from './DocumentPreviewPage';
 import { DocumentTranslateUploadSheet } from '../comp/DocumentTranslateUploadSheet';
+import { DocumentTranslatePresetStore } from '../mock/DocumentTranslatePresetStore';
 import { AppStorageV2 } from '@kit.ArkUI';
 
 
@@ -51,6 +52,11 @@ export struct DocumentTranslatePage {
         param: JSON.stringify(params)
       });
     };
+
+    const presetFiles = DocumentTranslatePresetStore.consumeUploadedFiles();
+    if (presetFiles) {
+      this.viewModel.uploadedFiles = presetFiles;
+    }
   }
 
   build() {

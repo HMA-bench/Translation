@@ -4,6 +4,10 @@ export { TranslateHomeViewModel } from './src/main/ets/viewmodel/TranslateHomeVi
 export { TranslateDialogViewModel } from './src/main/ets/viewmodel/TranslateDialogViewModel';
 export { VoiceTranslateHelper } from './src/main/ets/model/VoiceTranslateHelper';
 export {
+  DocumentTranslatePresetStore,
+  DocumentTranslateFilePreset
+} from './src/main/ets/mock/DocumentTranslatePresetStore';
+export {
   LanguageType,
   TranslateHistoryItem,
   TranslateRequest,
