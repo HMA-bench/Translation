@@ -6,6 +6,7 @@ import { BreakpointModel, RouterMap } from 'common';
 import { DocumentPreviewPageBuilder, DocumentPreviewParams } from './DocumentPreviewPage';
 import { DocumentTranslateUploadSheet } from '../comp/DocumentTranslateUploadSheet';
 import { DocumentTranslatePresetStore } from '../mock/DocumentTranslatePresetStore';
+import { DocumentTranslateFileItem } from '../comp/DocumentTranslateFileItem';
 import { AppStorageV2 } from '@kit.ArkUI';
 
 
@@ -186,8 +187,7 @@ export struct DocumentTranslatePage {
       // 文件项
       ForEach(this.viewModel.uploadedFiles, (file: UploadedFileInfo, index: number) => {
         ListItem() {
-          // Mock: 已删除 DocumentTranslateFileItem 组件，使用 Text 替换
-          Text(file.name)
+          DocumentTranslateFileItem({ file: file, viewModel: this.viewModel })
         }
         .width('100%')
         .padding({ left: this.breakpointModel.pagePadding, right: this.breakpointModel.pagePadding })
@@ -200,6 +200,7 @@ export struct DocumentTranslatePage {
         })
       })
     }
+    .id('document_translate_file_list')
     .width('100%')
     .height('100%')
     .layoutWeight(1)
@@ -215,6 +216,7 @@ export struct DocumentTranslatePage {
           .fontSize(24)
           .fontColor([Color.White])
       }
+      .id('document_translate_file_delete_action')
       .width(60)
       .height(72)
       .backgroundColor('#FF4D4F')
