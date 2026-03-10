@@ -2,6 +2,7 @@ import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI'
 import { AppStorageKeys, BreakpointModel, getMedia, RouterMap, StatusBarHeight, UserInfo } from 'common'
 import { MineItem } from '../viewmodel/MineModel'
 import { phoneRouterControl } from 'oh_router'
+import { EditPersonalCenterBuilder } from './EditPersonalCenterPage'
 import { BuildFeedbackSubmitPage } from 'feedback'
 import { LoginPageBuilder, LoginRedirectFlag } from './LoginPage'
 import { UserItem } from '../comp/UserItem'
@@ -90,7 +91,10 @@ export struct MinePage {
           builder: wrapBuilder(LoginPageBuilder)
         })
       }else {
-        // Mock: 已删除 EditPersonalCenter 组件，个人信息页面跳转已移除
+        phoneRouterControl.jumpPage({
+          pageName: RouterMap.PERSONAL_CENTER_PAGE,
+          builder: wrapBuilder(EditPersonalCenterBuilder)
+        })
       }
     })
     .width('100%')
