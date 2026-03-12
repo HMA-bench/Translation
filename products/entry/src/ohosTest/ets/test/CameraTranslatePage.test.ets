@@ -87,5 +87,24 @@ export default function cameraTranslatePageTest() {
       await driver.delayMs(500);
       done();
     });
+
+    // 路段1.5: 语音翻译 Sheet 的 Mock 内容验证
+
+    it('ClickVoiceCardMockTextVisibleTest', 0, async (done: Function) => {
+      const card: Component = await driver.waitForComponent(ON.text('语音翻译'), 1000);
+      await card.click();
+      await driver.delayMs(500);
+      const idleTip: Component = await driver.waitForComponent(ON.text('点击话筒后即可开始识别中文'), 1000);
+      expect(idleTip !== null).assertTrue();
+      done();
+    });
+
+    it('VoiceSheetClosesAfterCloseTest', 0, async (done: Function) => {
+      await driver.pressBack();
+      await driver.delayMs(500);
+      const banner: Component = await driver.waitForComponent(ON.id('translate_home_banner'), 2000);
+      expect(banner !== null).assertTrue();
+      done();
+    });
   });
 }

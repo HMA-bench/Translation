@@ -20,6 +20,7 @@ const TAG = '[VoiceInputViewModel]';
 
 @ObservedV2
 export class VoiceInputViewModel {
+  private static presetRecognitionText: string | null = null;
   @Trace status: VoiceInputStatus = VoiceInputStatus.IDLE;
   @Trace volumeList: number[] = [10, 20, 30, 40, 30, 20, 10];
   @Trace resultText: string = ''; // 用于UI显示的完整文本
@@ -33,10 +34,31 @@ export class VoiceInputViewModel {
   private audioCapturer: audio.AudioCapturer | null = null;
   private isCapturing: boolean = false;
 
+  static setPresetRecognitionText(text: string): void {
+    VoiceInputViewModel.presetRecognitionText = text;
+  }
+
+  static clearPresetRecognitionText(): void {
+    VoiceInputViewModel.presetRecognitionText = null;
+  }
+
+  private static consumePresetRecognitionText(): string | null {
+    const text = VoiceInputViewModel.presetRecognitionText;
+    VoiceInputViewModel.presetRecognitionText = null;
+    return text;
+  }
+
   /**
    * 开始语音识别
    */
   async startListening(context: common.UIAbilityContext) {
+    if (VoiceInputViewModel.presetRecognitionText !== null) {
+      this.status = VoiceInputStatus.LISTENING;
+      this.resultText = '';
+      this.recognitionResult = new VoiceRecognitionResult();
+      this.startWaveAnimation();
+      return;
+    }
 
     // 检查权限
     const hasPermission = await this.requestPermission(context);
@@ -76,6 +98,13 @@ export class VoiceInputViewModel {
       }
     }
 
+    const presetRecognitionText = VoiceInputViewModel.consumePresetRecognitionText();
+    if (presetRecognitionText !== null) {
+      this.applyPresetRecognitionText(presetRecognitionText);
+      this.status = VoiceInputStatus.IDLE;
+      return;
+    }
+
     this.status = VoiceInputStatus.IDLE;
   }
 
@@ -99,6 +128,7 @@ export class VoiceInputViewModel {
     this.status = VoiceInputStatus.IDLE;
     this.resultText = '';
     this.recognitionResult = new VoiceRecognitionResult();
+    VoiceInputViewModel.clearPresetRecognitionText();
   }
 
   /**
@@ -387,6 +417,13 @@ export class VoiceInputViewModel {
       } catch (e) {
       }
     }
+  }
+
+  private applyPresetRecognitionText(text: string): void {
+    this.recognitionResult.generatedText = text;
+    this.recognitionResult.progressText = '';
+    this.recognitionResult.isFinal = true;
+    this.resultText = text;
   }
 
   /**

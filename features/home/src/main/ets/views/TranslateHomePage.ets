@@ -9,6 +9,7 @@ import { DocumentTranslatePageBuilder } from './DocumentTranslatePage';
 import { TranslateHomeFunctionCards } from '../comp/TranslateHomeFunctionCards';
 import { CameraTranslateSourceDialog, CameraTranslateSourceSheet } from '../comp/CameraTranslateSourceSheet';
 import { TranslateLanguagePickerSheet } from '../comp/TranslateLanguagePickerSheet';
+import { VoiceTranslateSheet } from '../comp/VoiceTranslateSheet';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { TranslateDetailPageBuilder } from './TranslateDetailPage';
 import { VoiceTranslateHelper } from '../model/VoiceTranslateHelper';
@@ -249,9 +250,17 @@ export struct TranslateHomePage {
 
   @Builder
   buildVoiceSheet() {
-    // Mock: 已删除 VoiceTranslateSheet 组件，使用 Text 替换
-    Text('语音翻译弹窗功能已移除')
-      .id('voice_sheet')
+    VoiceTranslateSheet({
+      callbacks: {
+        onComplete: (text: string, targetLanguageCode: string) => {
+          this.showVoiceSheet = false;
+          this.handleVoiceInputFinish(text, targetLanguageCode);
+        },
+        onDismiss: () => {
+          this.showVoiceSheet = false;
+        }
+      }
+    })
   }
 
   private async handleVoiceInputFinish(text: string, targetLangCode: string): Promise<void> {

@@ -5,6 +5,7 @@ import translateDetailPageTest from './TranslateDetailPage.test';
 import translateLanguageListTest from './TranslateLanguageList.test';
 import translateHomeFunctionCardsTest from './TranslateHomeFunctionCards.test';
 import cameraTranslatePageTest from './CameraTranslatePage.test';
+import voiceTranslateSheetTest from './VoiceTranslateSheet.test';
 import translateLanguagePickerSheetTest from './TranslateLanguagePickerSheet.test';
 import vipCenterPageTest from './VipCenterPage.test';
 
@@ -16,6 +17,7 @@ export default function testsuite() {
   translateLanguageListTest();
   translateHomeFunctionCardsTest();
   cameraTranslatePageTest();
+  voiceTranslateSheetTest();
   translateLanguagePickerSheetTest();
   vipCenterPageTest();
 }

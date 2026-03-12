@@ -2,6 +2,7 @@ export { TranslateHomePage, TranslateHomePageBuilder } from './src/main/ets/view
 export { TranslateDialogPage, TranslateDialogPageBuilder } from './src/main/ets/views/TranslateDialogPage';
 export { TranslateHomeViewModel } from './src/main/ets/viewmodel/TranslateHomeViewModel';
 export { TranslateDialogViewModel } from './src/main/ets/viewmodel/TranslateDialogViewModel';
+export { VoiceTranslateHelper } from './src/main/ets/model/VoiceTranslateHelper';
 export {
   LanguageType,
   TranslateHistoryItem,
