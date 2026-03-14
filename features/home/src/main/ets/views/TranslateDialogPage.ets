@@ -7,6 +7,7 @@ import { OHPage, phoneRouterControl } from 'oh_router';
 import { TranslateDetailPageBuilder } from './TranslateDetailPage';
 import { BreakpointModel, RouterMap, UserInfo } from 'common';
 import { LanguageCodeConverter } from '../utils/LanguageCodeConverter';
+import { TranslateLanguageList } from '../comp/TranslateLanguageList';
 import { AppStorageV2, PersistenceV2 } from '@kit.ArkUI';
 import { LoginPageBuilder, LoginRedirectFlag, VipCenterPageBuilder } from 'person';
 
@@ -215,9 +216,32 @@ export struct TranslateDialogPage {
   //语言选择列表
   @Builder
   languagePickerSheet() {
-    // Mock: 已删除 TranslateLanguageList 组件，使用 Text 替换
-    Text('语言选择列表功能已移除')
-      .id('language_picker_sheet')
+    TranslateLanguageList({
+      languages: this.getFilteredLanguages(),
+      selectedLanguageCode: this.getSelectedLanguageCode(),
+      isVipUser: this.homeVm.languageViewModel.isVipUser,
+      onLanguageSelect: (language: Language) => {
+        this.selectLanguage(language)
+      },
+      onVipUpgrade: () => {
+        this.showLanguagePicker = false;
+        setTimeout(() => {
+          if (!this.userInfo.isLogin) {
+            const flag = AppStorageV2.connect(LoginRedirectFlag, () => new LoginRedirectFlag())!;
+            flag.redirectToVip = true;
+            phoneRouterControl.jumpPage({
+              pageName: RouterMap.LOGIN_PAGE,
+              builder: wrapBuilder(LoginPageBuilder)
+            });
+          } else {
+            phoneRouterControl.jumpPage({
+              pageName: RouterMap.VIP_CENTER_PAGE,
+              builder: wrapBuilder(VipCenterPageBuilder)
+            });
+          }
+        }, 100);
+      }
+    })
   }
 
   getSelectedLanguageCode(): string {

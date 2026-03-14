@@ -107,6 +107,7 @@ export struct LanguagePickerHeader {
               .objectFit(ImageFit.Contain)
           }
         }
+        .id('language_target_selector')
         .padding({ left: 8, right: 8 })
         .height(40)
         .onClick(() => {

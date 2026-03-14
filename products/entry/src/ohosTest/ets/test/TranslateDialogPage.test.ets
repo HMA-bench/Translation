@@ -99,17 +99,12 @@ export default function translateDialogPageTest() {
 
     // 路段1.4: 语言选择弹窗交互
 
-    it('ClickSourceLangTest', 0, async (done: Function) => {
-      const sourceLang: Component = await driver.waitForComponent(ON.text('自动检测'), 1000);
-      expect(sourceLang !== null).assertTrue();
-      await sourceLang.click();
+    it('ClickSourceLangOpenSheetTest', 0, async (done: Function) => {
+      const sourceSelector: Component = await driver.waitForComponent(ON.id('language_source_selector'), 1000);
+      await sourceSelector.click();
       await driver.delayMs(800);
-      done();
-    });
-
-    it('SourceLangSheetDisplayedTest', 0, async (done: Function) => {
-      const sheet: Component = await driver.waitForComponent(ON.id('language_picker_sheet'), 1000);
-      expect(sheet !== null).assertTrue();
+      const title: Component = await driver.waitForComponent(ON.text('常用语言'), 1000);
+      expect(title !== null).assertTrue();
       done();
     });
 
@@ -121,17 +116,12 @@ export default function translateDialogPageTest() {
       done();
     });
 
-    it('ClickTargetLangTest', 0, async (done: Function) => {
-      const targetLang: Component = await driver.waitForComponent(ON.text('英文'), 1000);
-      expect(targetLang !== null).assertTrue();
+    it('ClickTargetLangOpenSheetTest', 0, async (done: Function) => {
+      const targetLang: Component = await driver.waitForComponent(ON.id('language_target_selector'), 1000);
       await targetLang.click();
       await driver.delayMs(800);
-      done();
-    });
-
-    it('TargetLangSheetDisplayedTest', 0, async (done: Function) => {
-      const sheet: Component = await driver.waitForComponent(ON.id('language_picker_sheet'), 1000);
-      expect(sheet !== null).assertTrue();
+      const title: Component = await driver.waitForComponent(ON.text('常用语言'), 1000);
+      expect(title !== null).assertTrue();
       done();
     });
 
