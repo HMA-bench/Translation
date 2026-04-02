@@ -172,6 +172,8 @@ export default function translateDialogPageTest() {
       await driver.delayMs(300);
       await driver.triggerKey(KEYCODE_ENTER);
       await driver.delayMs(6000);
+      await driver.pressBack();
+      await driver.delayMs(800);
       const historyItem: Component = await driver.waitForComponent(ON.text('Hello world'), 2000);
       expect(historyItem !== null).assertTrue();
       done();
