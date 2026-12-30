@@ -1,7 +1,6 @@
 import { promptAction } from '@kit.ArkUI';
-import { picker } from '@kit.CoreFileKit';
+import { fileIo, picker } from '@kit.CoreFileKit';
 import fs from '@ohos.file.fs';
-import fileIo from '@ohos.file.fs';
 import fileUri from '@ohos.file.fileuri';
 import {
   TranslationConfig, BaiduDocumentTranslation, TranslationFactory
@@ -73,7 +72,7 @@ export class DocumentTranslateViewModel {
       if (result && result.length > 0) {
         for (const uri of result) {
           const fileInfo = await this.getFileInfo(uri);
-          if (fileInfo) {
+          if (fileInfo && this.uploadedFiles.length < this.maxFiles) {
             this.uploadedFiles.push(fileInfo);
             this.startUpload(fileInfo);
           }
@@ -132,11 +131,15 @@ export class DocumentTranslateViewModel {
 
   private async getFileInfo(uri: string): Promise<UploadedFileInfo | null> {
     try {
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
-      const stat = fileIo.statSync(file.fd);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      let stat: fileIo.Stat;
+      try {
+        stat = await fileIo.stat(file.fd);
+      } finally {
+        await fileIo.close(file);
+      }
       const filename = new fileUri.FileUri(uri).name;
       const sizeStr = FileUtils.formatBytes(stat.size);
-      fileIo.closeSync(file);
 
       const fileInfo: UploadedFileInfo = {
         name: filename,

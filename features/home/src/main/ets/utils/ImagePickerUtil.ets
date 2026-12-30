@@ -28,12 +28,12 @@ export class ImagePickerUtil {
       // 创建空文件，确保文件存在
       let file: fileIo.File | undefined;
       try {
-        file = fileIo.openSync(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+        file = await fileIo.open(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
       } catch (e) {
         // File creation failed
       } finally {
         if (file) {
-          fileIo.closeSync(file);
+          await fileIo.close(file);
         }
       }
 
